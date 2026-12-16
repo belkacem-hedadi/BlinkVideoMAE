@@ -16,39 +16,22 @@
 
 ---
 
-This repository is the official PyTorch implementation of the paper. **BlinkVideoMAE** is a
-configurable pipeline that fine-tunes a Kinetics-pretrained
-[VideoMAE](https://arxiv.org/abs/2203.12602)-Base on pre-cropped 32 × 32 eye clips and classifies
-each clip as *blink* or *non-blink*. After the backbone, spatial average pooling produces eight
-temporal tokens, on top of which different temporal heads can be attached: a multilayer perceptron
-(MLP), a linear or nonlinear Temporal Difference Module (TDM) that residualizes motion between
-adjacent tokens, and a two-layer temporal Transformer. The paper compares six heads that share the
-same backbone, data, and training schedule — including a linear and a nonlinear TDM and a temporal
-Transformer — plus a 3D ResNet-18 baseline, on **HUST-LBEW** (in-domain) and **Epan-EyeBlink2**
-(cross-dataset, unseen during training).
-
-**Main findings**
-
-- A fine-tuned VideoMAE with a small MLP head is a strong and stable in-domain classifier:
-  **F1 0.864 ± 0.020** and AUC 0.909 ± 0.017 on HUST-LBEW.
-- Temporal differencing does not help: neither the linear TDM (which, after mean pooling, reduces
-  to a fixed map of the boundary tokens) nor the nonlinear TDM improves on the matched MLP head
-  without TDM.
-- The temporal Transformer makes training unstable: in two or three of five seeds, the selected
-  checkpoint predicts every clip as a blink.
-- No model transfers to Epan-EyeBlink2: every mean F1 is below that of the trivial all-blink
-  predictor (0.592), and the ranking of the clips is close to chance.
-- The spread over seeds exceeds most differences between models, so single-seed comparisons on
-  this task can be misleading.
+This repository is the official PyTorch implementation of the paper. **BlinkVideoMAE** fine-tunes
+a Kinetics-pretrained VideoMAE-Base backbone end-to-end and adds a compact
+**Temporal Difference Module (TDM)**. TDM projects the residual between adjacent, spatially pooled
+768-dimensional temporal tokens and adds it back, giving the network an explicit motion cue for the
+open–closed–open trajectory of a blink, without optical flow. The model is evaluated on pre-cropped
+32 × 32 eyes from **HUST-LBEW** (in-domain) and, trained only on HUST-LBEW, on **Epan-EyeBlink2**
+(cross-dataset, no target labels).
 
 <p align="center">
   <img src="assets/blinkvideomae_architecture.png" alt="BlinkVideoMAE architecture" width="900">
 </p>
 
-*A Kinetics-pretrained VideoMAE encodes 16 frames; spatial average pooling yields eight temporal
-tokens; TDM residualizes adjacent-token motion; an MLP predicts blink or non-blink, optionally
-preceded by a two-layer temporal Transformer. Each component after spatial pooling is present or
-ablated depending on the configuration.*
+*A Kinetics-pretrained VideoMAE encodes 16 frames; spatial average pooling yields
+eight temporal tokens; TDM residualizes adjacent-token motion; an MLP predicts blink or non-blink,
+optionally preceded by a two-layer temporal Transformer. The main model of the paper omits the temporal
+Transformer.*
 
 ## Main results
 
