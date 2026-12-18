@@ -10,8 +10,9 @@ datasets/
 
 Both datasets are on the Hugging Face Hub
 ([`Bekhouche/HUST-LBEW`](https://huggingface.co/datasets/Bekhouche/HUST-LBEW),
-[`Bekhouche/Epan-EyeBlink2`](https://huggingface.co/datasets/Bekhouche/Epan-EyeBlink2)). From the
-repository root:
+[`Bekhouche/Epan-EyeBlink2`](https://huggingface.co/datasets/Bekhouche/Epan-EyeBlink2)).
+HUST-LBEW is gated: request access on its page (you accept the terms of the original dataset),
+then log in with `hf auth login`. From the repository root:
 
 ```bash
 python -c "from huggingface_hub import snapshot_download as d; d('Bekhouche/HUST-LBEW', repo_type='dataset', local_dir='datasets/HUST-LBEW')"
@@ -19,8 +20,9 @@ python -c "from huggingface_hub import snapshot_download as d; d('Bekhouche/Epan
 ```
 
 HUST-LBEW is derived from the HUST-LEBW dataset of Hu *et al.*; the terms of the
-[original release](https://thorhu.github.io/Eyeblink-in-the-wild/) apply to it. Epan-EyeBlink2 was
-introduced by Bekhouche *et al.* (Neural Networks, 2022).
+[original release](https://thorhu.github.io/Eyeblink-in-the-wild/) apply to it: research only, no
+redistribution without the authors' permission. Epan-EyeBlink2 was introduced by Bekhouche *et al.*
+(Neural Networks, 2022) and is released under CC BY-NC 4.0.
 
 ## Splits
 

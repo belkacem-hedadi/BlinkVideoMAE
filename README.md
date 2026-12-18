@@ -112,9 +112,12 @@ Both datasets are on the Hugging Face Hub:
 in-domain test clips) and
 [`Bekhouche/Epan-EyeBlink2`](https://huggingface.co/datasets/Bekhouche/Epan-EyeBlink2)
 (cross-dataset test clips). Splits and columns are described in
-[`datasets/README.md`](datasets/README.md). HUST-LBEW is derived from the HUST-LEBW dataset of
-Hu *et al.*, and the terms of the
-[original release](https://thorhu.github.io/Eyeblink-in-the-wild/) apply to it.
+[`datasets/README.md`](datasets/README.md).
+
+| Dataset | Access | License |
+|---|---|---|
+| HUST-LBEW | gated: request access on its page and accept the terms | the terms of the [original HUST-LEBW release](https://thorhu.github.io/Eyeblink-in-the-wild/) (Hu *et al.*): research only, no redistribution without the authors' permission |
+| Epan-EyeBlink2 | open | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 
 ## Citation
 
