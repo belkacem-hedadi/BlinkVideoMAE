@@ -119,6 +119,13 @@ in-domain test clips) and
 | HUST-LBEW | gated: request access on its page and accept the terms | the terms of the [original HUST-LEBW release](https://thorhu.github.io/Eyeblink-in-the-wild/) (Hu *et al.*): research only, no redistribution without the authors' permission |
 | Epan-EyeBlink2 | open | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 
+## License
+
+The content of this repository (the README, the split files of `splits/` and the figure) is
+released under the [Creative Commons Attribution 4.0 International license](LICENSE) (CC BY 4.0).
+Third-party content keeps its own license: the two datasets have the licenses given in the
+[Data](#data) section, and TysirAI is released under Apache-2.0.
+
 ## Citation
 
 If you find this work or this code useful in your research, please cite our paper:
