@@ -160,9 +160,8 @@ release and the two clip packs used in this study:
 ```
 
 ```bibtex
-@misc{bekhouche2024hustlbew,
-  title        = {HUST-LBEW [dataset]},
-  author       = {Bekhouche, Salah Eddine},
+@misc{hustlbew2024,
+  title        = {{HUST-LBEW}: eye clips derived from the {HUST-LEBW} dataset [dataset]},
   year         = {2024},
   howpublished = {Hugging Face},
   url          = {https://huggingface.co/datasets/Bekhouche/HUST-LBEW}
