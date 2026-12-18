@@ -16,22 +16,20 @@
 
 ---
 
-This repository is the official PyTorch implementation of the paper. **BlinkVideoMAE** fine-tunes
-a Kinetics-pretrained VideoMAE-Base backbone end-to-end and adds a compact
-**Temporal Difference Module (TDM)**. TDM projects the residual between adjacent, spatially pooled
-768-dimensional temporal tokens and adds it back, giving the network an explicit motion cue for the
-open–closed–open trajectory of a blink, without optical flow. The model is evaluated on pre-cropped
-32 × 32 eyes from **HUST-LBEW** (in-domain) and, trained only on HUST-LBEW, on **Epan-EyeBlink2**
-(cross-dataset, no target labels).
+This repository accompanies the paper. The paper is an empirical study of temporal heads on a
+fine-tuned, Kinetics-pretrained VideoMAE-Base for classifying 32 × 32 eye clips as blink or
+non-blink. Six heads, including a linear and a nonlinear **Temporal Difference Module (TDM)** and a
+two-layer temporal Transformer, are compared with a 3D ResNet-18. The models are trained on
+**HUST-LBEW** with five seeds and a held-out validation split, and **Epan-EyeBlink2** is an unseen
+test set (cross-dataset).
 
 <p align="center">
   <img src="assets/blinkvideomae_architecture.png" alt="BlinkVideoMAE architecture" width="900">
 </p>
 
-*A Kinetics-pretrained VideoMAE encodes 16 frames; spatial average pooling yields
-eight temporal tokens; TDM residualizes adjacent-token motion; an MLP predicts blink or non-blink,
-optionally preceded by a two-layer temporal Transformer. The main model of the paper omits the temporal
-Transformer.*
+*A Kinetics-pretrained VideoMAE encodes 16 frames; spatial average pooling yields eight temporal
+tokens; TDM adds the differences of adjacent tokens; an MLP predicts blink or non-blink, optionally
+preceded by a two-layer temporal Transformer.*
 
 ## Main results
 
@@ -69,68 +67,64 @@ The two spans use different Epan-EyeBlink2 test sets (N = 138 clips, blink ratio
 frames; N = 152 clips, blink ratio 0.47, at 10 frames), so their all-blink reference F1 differs:
 0.592 versus 0.643.
 
-## Installation
+## Code
 
-Install PyTorch and torchvision for your platform, then:
+The models and the training of the paper are part of the open-source
+[TysirAI](https://github.com/tysirai/tysirai) framework (blink pack, from v0.1.2), which replaces
+the first-version scripts of this repository. Each model of the paper is a graph of the pack
+(`src/tysirai/packs/blink/graphs/` in TysirAI):
+
+| Model in the paper | TysirAI graph |
+|---|---|
+| VideoMAE | `videomae-baseline` |
+| VideoMAE + MLP | `videomae-mlp` |
+| VideoMAE + TDM | `blinkvideomae-tdm` |
+| VideoMAE + TDM-NL | `blinkvideomae-tdm2` |
+| VideoMAE + Enc | `blinkvideomae-enc` |
+| VideoMAE + TDM + Enc | `blinkvideomae-tdm-enc` |
+| R3D-18 | `r3d18` |
+| VideoMAE + TDM (10 frames) | `blinkvideomae-tdm-10` |
+| VideoMAE + TDM + Enc (10 frames) | `blinkvideomae-tdm-enc-10` |
 
 ```bash
-pip install transformers accelerate datasets numpy pandas scikit-learn pillow av opencv-python decord
+pip install "tysirai[train,video,vision]"
 ```
 
-## Data preparation
+The validation split of the paper is in [`splits/`](splits/): one clip `path` per line, for the
+13-frame (`13/`) and the 10-frame (`10/`) training sets of HUST-LBEW:
 
-Both datasets are hosted on the Hugging Face Hub:
+| File | Clips (blink / non-blink) |
+|---|---|
+| `13/train-sub.txt` | 733 (418 / 315) |
+| `13/val.txt` | 128 (73 / 55) |
+| `10/train-sub.txt` | 728 (413 / 315) |
+| `10/val.txt` | 128 (73 / 55) |
+
+The validation clips come from 67 shots, and both eyes of a shot, in both spans, are on the same
+side. The training recipes and the evaluation protocols of the paper are being added to TysirAI
+([tysirai/tysirai#373](https://github.com/tysirai/tysirai/issues/373)); the commands to rerun the
+experiments will be given here once they are released.
+
+## Data
+
+Both datasets are on the Hugging Face Hub:
 [`Bekhouche/HUST-LBEW`](https://huggingface.co/datasets/Bekhouche/HUST-LBEW) (training and
-in-domain test crops) and
+in-domain test clips) and
 [`Bekhouche/Epan-EyeBlink2`](https://huggingface.co/datasets/Bekhouche/Epan-EyeBlink2)
-(cross-dataset test crops). The scripts read them from local folders, so download them into
-`datasets/` from the repository root:
-
-```bash
-python -c "from huggingface_hub import snapshot_download as d; d('Bekhouche/HUST-LBEW', repo_type='dataset', local_dir='datasets/HUST-LBEW')"
-python -c "from huggingface_hub import snapshot_download as d; d('Bekhouche/Epan-EyeBlink2', repo_type='dataset', local_dir='datasets/Epan-EyeBlink2')"
-```
-
-Splits, columns and the expected folder names are described in
+(cross-dataset test clips). Splits and columns are described in
 [`datasets/README.md`](datasets/README.md).
 
-## Reproducing the experiments
-
-Run from anywhere; each script adds its own folder to `sys.path`:
-
-```bash
-python src/run_experiments.py                                            # all seven experiments
-python src/run_experiments.py --exp videomae_baseline ablate_temporal    # selected experiments
-python src/run_videomae_baseline.py                                      # standalone VideoMAE baseline
-python src/run_blinkvideomae_tdm_enc.py                                  # standalone TDM + Transformer model
-```
-
-`--exp` accepts any of the seven keys below:
-
-| `--exp` key | Architecture |
-|---|---|
-| `videomae_baseline` | VideoMAE with a freshly initialized classification head; no TDM, no added temporal Transformer |
-| `ablate_temporal` | VideoMAE + TDM; no added temporal Transformer |
-| `ablate_tdm` | VideoMAE + two-layer temporal Transformer; no TDM |
-| `blinkvideomae` | VideoMAE + TDM + two-layer temporal Transformer |
-| `r3d18_baseline` | Kinetics-pretrained 3D ResNet-18 |
-| `blinkvideomae_span10_tdm` | VideoMAE + TDM, no added temporal Transformer; native 10-frame clip span |
-| `blinkvideomae_span10` | VideoMAE + TDM + two-layer temporal Transformer; native 10-frame clip span |
-
-`run_videomae_baseline.py` and `run_blinkvideomae_tdm_enc.py` are standalone versions of
-`videomae_baseline` and `blinkvideomae`.
-
-Every run uses seed 42 (`set_seed(42)` and `TrainingArguments(seed=42)`). The paper reports the
-mean and standard deviation over five seeds (42–46), with the checkpoint of each run selected on a
-held-out validation split. Output is written under `src/outputs/`:
-
-| Script | Output folder | Files |
+| Dataset | Access | License |
 |---|---|---|
-| `run_experiments.py` | `src/outputs/experiments/<experiment>/` | `metrics.json`, `predictions/<experiment>_HUST.csv`, `predictions/<experiment>_Epan.csv`; plus `src/outputs/experiments/summary.json` |
-| `run_videomae_baseline.py` | `src/outputs/model1/` | `predictions/Model1_HUST_Predictions.csv`, `predictions/Model1_Epan_Predictions.csv` |
-| `run_blinkvideomae_tdm_enc.py` | `src/outputs/model2/` | `predictions/Model2_HUST_Predictions.csv`, `predictions/Model2_Epan_Predictions.csv` |
+| HUST-LBEW | gated: request access on its page and accept the terms | the terms of the [original HUST-LEBW release](https://thorhu.github.io/Eyeblink-in-the-wild/) (Hu *et al.*): research only, no redistribution without the authors' permission |
+| Epan-EyeBlink2 | open | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 
-Each output folder also holds the Hugging Face Trainer checkpoints.
+## License
+
+The content of this repository (the README, the split files of `splits/` and the figure) is
+released under the [Creative Commons Attribution 4.0 International license](LICENSE) (CC BY 4.0).
+Third-party content keeps its own license: the two datasets have the licenses given in the
+[Data](#data) section, and TysirAI is released under Apache-2.0.
 
 ## Citation
 
@@ -146,7 +140,8 @@ If you find this work or this code useful in your research, please cite our pape
 ```
 
 If you use the HUST-LBEW or Epan-EyeBlink2 data, please also cite the original HUST-LEBW
-release and the two clip packs used in this study:
+release ([project page](https://thorhu.github.io/Eyeblink-in-the-wild/), whose terms apply to HUST-LBEW),
+the paper that introduced Epan-EyeBlink2, and the two clip packs used in this study:
 
 ```bibtex
 @article{hu2020towards,
@@ -160,9 +155,8 @@ release and the two clip packs used in this study:
 ```
 
 ```bibtex
-@misc{bekhouche2024hustlbew,
-  title        = {HUST-LBEW [dataset]},
-  author       = {Bekhouche, Salah Eddine},
+@misc{hustlbew2024,
+  title        = {{HUST-LBEW}: eye clips derived from the {HUST-LEBW} dataset [dataset]},
   year         = {2024},
   howpublished = {Hugging Face},
   url          = {https://huggingface.co/datasets/Bekhouche/HUST-LBEW}
@@ -176,5 +170,17 @@ release and the two clip packs used in this study:
   year         = {2024},
   howpublished = {Hugging Face},
   url          = {https://huggingface.co/datasets/Bekhouche/Epan-EyeBlink2}
+}
+```
+
+```bibtex
+@article{bekhouche2022pyramid,
+  title   = {Spatiotemporal {CNN} with Pyramid Bottleneck Blocks: Application to Eye Blinking Detection},
+  author  = {Bekhouche, Salah Eddine and Kajo, Ibrahim and Ruichek, Yassine and Dornaika, Fadi},
+  journal = {Neural Networks},
+  volume  = {152},
+  pages   = {150--159},
+  year    = {2022},
+  doi     = {10.1016/j.neunet.2022.04.010}
 }
 ```

@@ -9,9 +9,6 @@ venv/
 datasets/*
 !datasets/README.md
 
-# Run-time outputs: Trainer checkpoints, metrics.json, predictions
-src/outputs/
-
 # OS / editor
 .DS_Store
 Thumbs.db
