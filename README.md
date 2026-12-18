@@ -146,7 +146,8 @@ If you find this work or this code useful in your research, please cite our pape
 ```
 
 If you use the HUST-LBEW or Epan-EyeBlink2 data, please also cite the original HUST-LEBW
-release and the two clip packs used in this study:
+release ([project page](https://thorhu.github.io/Eyeblink-in-the-wild/), whose terms apply to HUST-LBEW),
+the paper that introduced Epan-EyeBlink2, and the two clip packs used in this study:
 
 ```bibtex
 @article{hu2020towards,
@@ -175,5 +176,17 @@ release and the two clip packs used in this study:
   year         = {2024},
   howpublished = {Hugging Face},
   url          = {https://huggingface.co/datasets/Bekhouche/Epan-EyeBlink2}
+}
+```
+
+```bibtex
+@article{bekhouche2022pyramid,
+  title   = {Spatiotemporal {CNN} with Pyramid Bottleneck Blocks: Application to Eye Blinking Detection},
+  author  = {Bekhouche, Salah Eddine and Kajo, Ibrahim and Ruichek, Yassine and Dornaika, Fadi},
+  journal = {Neural Networks},
+  volume  = {152},
+  pages   = {150--159},
+  year    = {2022},
+  doi     = {10.1016/j.neunet.2022.04.010}
 }
 ```
